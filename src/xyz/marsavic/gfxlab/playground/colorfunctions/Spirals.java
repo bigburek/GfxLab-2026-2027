@@ -10,6 +10,8 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Identity;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlInteger;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
 import xyz.marsavic.utils.Numeric;
@@ -18,8 +20,10 @@ import static xyz.marsavic.reactions.elements.Elements.*;
 
 
 public record Spirals(
-		int nRays,
-		double twisting,
+		@ControlInteger(p = -16, q = 16, qIncluded = true)
+		int nRays,		
+		double twisting,		
+		@ControlDoubleRange(p = 0, q = 1)
 		double blue
 ) implements ColorFunction3 {
 		

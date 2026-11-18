@@ -181,24 +181,44 @@ public record Affine3(
 		return Affine3.unitVectors(u_, b.e(), b.f());
 	}
 
-	/** Rotations about z, y, x (in turns), followed by the translation. */
-	public static Affine3 isometryRT(double phyZ, double phiY, double phiX, double translateX, double translateY, double translateZ) {
-		return Affine3.IDENTITY
-				.then(Affine3.rotationAboutZ(phyZ))
-				.then(Affine3.rotationAboutY(phiY))
-				.then(Affine3.rotationAboutX(phiX))
-				.then(Affine3.translation(Vec3.xyz(translateX, translateY, translateZ)))
-				;
+	/**
+	 * The rotations about y, x, and z (in turns), followed by the translation. Applied to a camera looking along y with
+	 * z up, the rotations turn it about its viewing direction, tilt it up, and turn it to the left, and the translation
+	 * then moves it.
+	 */
+	public static Affine3 isometryRT(double phiY, double phiX, double phiZ, double translateX, double translateY, double translateZ) {
+		return Affine3.chain(
+				Affine3.rotationAboutY(phiY),
+				Affine3.rotationAboutX(phiX),
+				Affine3.rotationAboutZ(phiZ),
+				Affine3.translation(Vec3.xyz(translateX, translateY, translateZ))
+		);
 	}
 	
-	/** The translation, followed by rotations about z, y, x (in turns). */
-	public static Affine3 isometryTR(double translateX, double translateY, double translateZ, double phyZ, double phiY, double phiX) {
-		return Affine3.IDENTITY
-				.then(Affine3.translation(Vec3.xyz(translateX, translateY, translateZ)))
-				.then(Affine3.rotationAboutZ(phyZ))
-				.then(Affine3.rotationAboutY(phiY))
-				.then(Affine3.rotationAboutX(phiX))
-				;
+	/**
+	 * The translation, followed by the rotations about y, x, and z (in turns). Applied to a camera moved from the
+	 * origin back along y, the rotations about x and z move it around the origin, which it keeps looking at.
+	 */
+	public static Affine3 isometryTR(double translateX, double translateY, double translateZ, double phiY, double phiX, double phiZ) {
+		return Affine3.chain(
+				Affine3.translation(Vec3.xyz(translateX, translateY, translateZ)),
+				Affine3.rotationAboutY(phiY),
+				Affine3.rotationAboutX(phiX),
+				Affine3.rotationAboutZ(phiZ)
+		);
+	}
+	
+	
+	/**
+	 * The isometry that moves a camera looking along y with z up to the point eye, looking at the point target, with
+	 * its z axis in the plane of the viewing direction and the vector up, on the side of up. The vector up must not be
+	 * parallel to the viewing direction.
+	 */
+	public static Affine3 lookAt(Vec3 eye, Vec3 target, Vec3 up) {
+		Vec3 ey = target.sub(eye).normalized_();
+		Vec3 ex = ey.cross(up).normalized_();
+		Vec3 ez = ex.cross(ey);
+		return Affine3.unitVectors(ex, ey, ez).then(Affine3.translation(eye));
 	}
 	
 	

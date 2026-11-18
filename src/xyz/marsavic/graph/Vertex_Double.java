@@ -50,7 +50,7 @@ public class Vertex_Double extends HBox implements Vertex {
 		
 		Slider slider = new Slider(-1, 1, mantissa);
 		pMantissa = slider.valueProperty();
-		label.textProperty().bind(pMantissa.asString("%.2f"));
+		label.textProperty().bind(pMantissa.asString("% .2f"));   // A position for the sign is always present, so the width does not change.
 				
 		Spinner<Integer> spinner = new Spinner<>(Integer.MIN_VALUE, Integer.MAX_VALUE, exponent);
 		pExponent = spinner.valueProperty();

@@ -360,6 +360,13 @@ hsl(220, 13%, 18%)
     -fx-max-width: 60;
 }
 
+/* Integers are right-aligned in their spinners: the value of an integer vertex, and the exponent of a double vertex. */
+.vertex-integer > .spinner > .text-field,
+.vertex-double > .spinner > .text-field
+{
+    -fx-alignment: center-right;
+}
+
 /* Widths for 5 digits. A character of JetBrains Mono at 14 px is 8.4 px wide. */
 
 .vertex-animation-sink .spinner

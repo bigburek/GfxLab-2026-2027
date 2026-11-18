@@ -1,11 +1,12 @@
 package xyz.marsavic.gfxlab.graphics3d.cameras;
 
 import xyz.marsavic.geometry.Vector;
+import xyz.marsavic.gfxlab.math.Affine3;
 import xyz.marsavic.gfxlab.graphics3d.Camera;
 import xyz.marsavic.gfxlab.graphics3d.Ray;
-import xyz.marsavic.gfxlab.math.Affine3;
 
 
+/** The camera source moved by the transformation: the rays of source, transformed. */
 public record TransformedCamera(
 		Camera source,
 		Affine3 transformation

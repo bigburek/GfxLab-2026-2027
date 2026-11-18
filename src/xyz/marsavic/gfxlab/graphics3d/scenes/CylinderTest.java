@@ -23,6 +23,8 @@ import xyz.marsavic.utils.Hash;
 
 import java.util.Collection;
 import java.util.List;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.Scale;
 
 import static xyz.marsavic.gfxlab.math.Vec3.*;
 import static xyz.marsavic.reactions.elements.Elements.*;
@@ -33,7 +35,9 @@ import static xyz.marsavic.reactions.elements.Elements.*;
  * Tests cylinder intersections, normals and uv coordinates, for both positive and negative radii, and box uv coordinates.
  */
 public record CylinderTest(
+		@ControlDoubleRange(p = 0, q = 1, scale = Scale.CYCLIC)
 		double phi,        // Rotation of the tilted cylinder's axis around the z axis, in turns.
+		@ControlDoubleRange(p = -10, q = 3, qIncluded = true)
 		double cameraD
 ) implements FFSceneT {
 

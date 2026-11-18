@@ -270,10 +270,35 @@ public interface BSDF {
 	}
 	
 	
+	/** All the light is refracted, without the Fresnel split between refraction and reflection (see refractiveFresnel). */
 	static BSDF refractive(Color c, double refractiveIndex) {
-		// TODO: Fresnel coefficients for the ratio between the refracted and the reflected part.
-
 		return (n_, i, hash) -> new Result(GeometryUtils.refractedNN(n_, i.normalized_(), refractiveIndex), c);  // TODO Maybe use GeometryUtils.refractedN, without normalizing, to avoid one sqrt.
+	}
+	
+	
+	/**
+	 * Like {@link #refractive(Color, double)}, but the light is split between refraction and reflection by the Fresnel
+	 * equations, in Schlick's approximation: the reflected fraction is R0 + (1 - R0) (1 - cos)^5, where
+	 * R0 = ((refractiveIndex - 1) / (refractiveIndex + 1))^2 and cos is the cosine of the angle in the optically less
+	 * dense medium. Each call samples the reflected direction with the probability equal to the reflected fraction,
+	 * and the refracted direction otherwise.
+	 */
+	static BSDF refractiveFresnel(Color c, double refractiveIndex) {
+		double r0 = Numeric.sqr((refractiveIndex - 1) / (refractiveIndex + 1));
+		
+		return (n_, i, hash) -> {
+			Vec3 i_ = i.normalized_();
+			Vec3 t = GeometryUtils.refractedNN(n_, i_, refractiveIndex);
+			double cosI = i_.dot(n_);
+			double cosT = t.dot(n_) / t.length();
+			if (cosI * cosT >= 0) {                      // Total internal reflection: t is the reflected direction.
+				return new Result(t, c);
+			}
+			// The angle in the optically less dense medium is the larger one.
+			double cos = Math.min(Math.abs(cosI), Math.abs(cosT));
+			double reflected = r0 + (1 - r0) * Math.pow(1 - cos, 5);
+			return new Result(hash.getDouble() < reflected ? GeometryUtils.reflectedN(n_, i_) : t, c);
+		};
 	}
 	
 	

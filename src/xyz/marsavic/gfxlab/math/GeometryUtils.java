@@ -54,13 +54,13 @@ public final class GeometryUtils {
 
 	/** The vector d reflected over the line with direction n (n need not be normalized). */
 	public static Vec3 reflected(Vec3 n, Vec3 d) {
-		throw new UnsupportedOperationException();
+		return n.mul(2 * d.dot(n) / n.lengthSquared()).sub(d);
 	}
 	
 	
 	/** The vector d reflected over the line with direction n_ (n_ must be normalized). */
 	public static Vec3 reflectedN(Vec3 n_, Vec3 d) {
-		throw new UnsupportedOperationException();
+		return n_.mul(2 * d.dot(n_)).sub(d);
 	}
 	
 	
@@ -71,7 +71,26 @@ public final class GeometryUtils {
 	 * reflection, the reflected direction is returned. The result is not normalized.
 	 */
 	public static Vec3 refractedNN(Vec3 n_, Vec3 i_, double refractiveIndex) {
-		throw new UnsupportedOperationException();
+		double c1 = i_.dot(n_);
+		
+		double k, sign;
+		if (c1 >= 0) {
+			k = refractiveIndex;
+			sign = 1;
+		} else {
+			k = 1.0 / refractiveIndex;
+			sign = -1;
+		}
+		double kc2Sqr = k * k + c1 * c1 - 1;
+		
+
+		return 
+				n_.mul(
+						kc2Sqr > 0 ?
+								c1 - Math.sqrt(kc2Sqr) * sign :    // refraction
+								2 * c1                             // total reflection
+				).sub(i_);
 	}
+	
 	
 }
