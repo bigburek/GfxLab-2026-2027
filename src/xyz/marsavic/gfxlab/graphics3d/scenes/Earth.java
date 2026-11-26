@@ -12,6 +12,7 @@ import xyz.marsavic.gfxlab.graphics3d.Solid;
 import xyz.marsavic.gfxlab.graphics3d.raytracers.RayTracerMaterial;
 import xyz.marsavic.gfxlab.graphics3d.solids.Ball;
 import xyz.marsavic.gfxlab.graphics3d.textures.ImageTexture;
+import xyz.marsavic.gfxlab.graphics3d.textures.ImageTextureBilinear;
 import xyz.marsavic.gfxlab.graphics3d.textures.ImageTextureNearest;
 import xyz.marsavic.gfxlab.resources.Resources;
 import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
@@ -37,11 +38,13 @@ public record Earth(
 	
 	@Override
 	public Solid solid() {
-		MatrixColor image = UtilsFX.matrixFromImage(Resources.class.getResourceAsStream("textures/earth.jpg"));
-		ImageTexture earth = new ImageTextureNearest(image);
+		MatrixColor image = UtilsFX.matrixFromImage(Resources.class.getResourceAsStream("textures/rck_2.png"));
+
+		ImageTextureBilinear textureBilinear = new ImageTextureBilinear(image);
+		ImageTextureNearest texture = new ImageTextureNearest(image);
 		
 		// The ball's v goes from -1 (south pole) to 1 (north pole), the image's v from 0 to 1.
-		return Ball.cr(xyz(0, 2, 0), 1, uv -> earth.at(Vector.xy(uv.x() - rotation, (uv.y() + 1) / 2)));
+		return Ball.cr(xyz(0, 2, 0), 1, uv -> textureBilinear.at(Vector.xy(uv.x() - rotation, (uv.y() + 1) / 2)));
 	}
 	
 	
