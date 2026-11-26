@@ -13,6 +13,8 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Identity;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.Scale;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
 
@@ -25,15 +27,10 @@ import static xyz.marsavic.utils.Numeric.*;
  * the frequency of the rings (their number per unit length) grows linearly. Far enough from the center the rings are
  * finer than the pixels, which makes it a good test for aliasing.
  */
-public class ZonePlate implements ColorFunction3 {
-	
-	private final double k;
-	
-	
-	public ZonePlate(double k) {
-		this.k = k;
-	}
-	
+public record ZonePlate(
+		@ControlDoubleRange(p = 0.1, q = 10000, scale = Scale.EXPONENTIAL)
+		double k
+) implements ColorFunction3 {
 	
 	@Override
 	public Color at(double t, Vector p) {
@@ -43,7 +40,7 @@ public class ZonePlate implements ColorFunction3 {
 	
 	// ================================================================================================================
 	
-	static void main() { App.run(); }
+	static void main() {App.run();}
 	
 	
 	public static ElementF<Animation> setupApp() {

@@ -21,18 +21,34 @@ public class Vertex_Integer extends HBox implements Vertex {
 	
 	
 	public Vertex_Integer(ElementValue<Integer> element) {
+		this(element, Integer.MIN_VALUE, Integer.MAX_VALUE);
+	}
+	
+	public Vertex_Integer(ElementValue<Integer> element, ControlInteger control) {
+		int p = control.p();
+		int qLast = control.qIncluded() ? control.q() : control.q() + Integer.signum(p - control.q());
+		this(element, Math.min(p, qLast), Math.max(p, qLast));
+	}
+	
+	/** The vertex sets only values from min to max. */
+	private Vertex_Integer(ElementValue<Integer> element, int min, int max) {
 		this.element = element;
 		
 		getStyleClass().add("vertex");
 		getStyleClass().add("vertex-integer");
 		
 		vertexOutputJack = new VertexOutputJack(element.out);
-		Spinner<Integer> spinner = new Spinner<>(Integer.MIN_VALUE, Integer.MAX_VALUE, 0);
 		
-		Integer value = element.out.get();
-		spinner.getValueFactory().setValue(value);
+		int valueGiven = element.out.get();
+		int value = Math.clamp(valueGiven, min, max);
+		if (value != valueGiven) {
+			element.setResult(value);
+		}
 		
-		UtilsFX.makeEditable(spinner, "-?\\d*", Integer::valueOf, 0, this::update);
+		Spinner<Integer> spinner = new Spinner<>(min, max, value);
+		
+		// The spinner clamps a typed value only after it reports the value, so the value is clamped when it is parsed.
+		UtilsFX.makeEditable(spinner, "-?\\d*", text -> Math.clamp(Integer.parseInt(text), min, max), Math.clamp(0, min, max), this::update);
 		
 		
 		setAlignment(Pos.CENTER_LEFT);

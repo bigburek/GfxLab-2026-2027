@@ -13,6 +13,7 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Identity;
+import xyz.marsavic.graph.ControlInteger;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
 
@@ -30,6 +31,7 @@ import static xyz.marsavic.reactions.elements.Elements.*;
  */
 public record Dithering(
 		Vector size,
+		@ControlInteger(p = 2, q = 256, qIncluded = true)
 		int nLevels
 ) implements ColorFunction3 {
 	

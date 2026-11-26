@@ -11,6 +11,9 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Identity;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.Scale;
+import xyz.marsavic.graph.ControlInteger;
 import xyz.marsavic.random.sampling.Sampler;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
@@ -32,7 +35,15 @@ public class Blobs implements ColorFunction3 {
 	
 //	public static final Defaults<Blobs> $ = Defaults.args(5, 0.1, 0.2);
 
-	public Blobs(int n, double m, double threshold, Hash hash) {
+	public Blobs(
+			@ControlInteger(p = 0, q = 50, qIncluded = true)
+			int n,
+			@ControlDoubleRange(p = 0.01, q = 1, scale = Scale.EXPONENTIAL, qIncluded = true)
+			double m,
+			@ControlDoubleRange(p = 0, q = 2, qIncluded = true)
+			double threshold,
+			Hash hash
+	) {
 		this.n = n;
 		this.m = m;
 		this.threshold = threshold;
@@ -42,8 +53,8 @@ public class Blobs implements ColorFunction3 {
 		
 		Sampler sampler = new Sampler(hash);
 		for (int i = 0; i < n; i++) {
-			o[i] = sampler.randomInBox(Box.cr(10)).round();
-			c[i] = sampler.randomInBox();
+			o[i] = sampler.vectorUniformInBox(Box.cr(10)).round();
+			c[i] = sampler.vectorUniformInBox();
 		}
 	}
 	

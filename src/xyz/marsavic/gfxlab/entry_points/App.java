@@ -3,20 +3,26 @@ package xyz.marsavic.gfxlab.entry_points;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.Scene;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import xyz.marsavic.functions.A0;
-import xyz.marsavic.functions.A1;
+import xyz.marsavic.geometry.Box;
 import xyz.marsavic.geometry.Vector;
 import xyz.marsavic.gfxlab.ElementAnimationSink;
 import xyz.marsavic.gfxlab.resources.Resources;
-import xyz.marsavic.graph.*;
+import xyz.marsavic.graph.Graph;
+import xyz.marsavic.graph.Vertex;
+import xyz.marsavic.graph.VertexInputJack;
 import xyz.marsavic.javafx.UtilsFX;
 import xyz.marsavic.reactions.elements.Element;
+import xyz.marsavic.reactions.elements.ElementValue;
 import xyz.marsavic.utils.FileWatcher;
 
 import java.io.IOException;
@@ -65,22 +71,32 @@ public class App extends Application {
 	
 	
 	
-	void addElements(Graph graph, Element e) {
-		Vertex vertex = graph.createVertex(e);
+	/** Adds to the graph the element and the elements it depends on. input is the input the element is connected to, or null. */
+	void addElements(Graph graph, Element e, Element.Input<?> input) {
+		if (graph.map_element_vertex.containsKey(e)) {
+			if (e instanceof ElementValue) {
+				System.err.println(
+						"The value " + e.name() + " is connected to several inputs. " +
+						"Its vertex is not selected by the input " + input.name() + " of " + input.element().name() + "."
+				);
+			}
+			return;
+		}
+		
+		Vertex vertex = graph.createVertex(e, input);
 		
 		for (VertexInputJack inputJack : vertex.inputJacks()) {
-			Element.Input<?> input = inputJack.input;
-			Element.Output<?> output = input.output();
-			Element eChild = output.element();
-			addElements(graph, eChild);
-			graph.createConnection(output, input);
+			Element.Input<?> inputChild = inputJack.input;
+			Element.Output<?> output = inputChild.output();
+			addElements(graph, output.element(), inputChild);
+			graph.createConnection(output, inputChild);
 		}
 	}
 	
 	
 	void initGraph(Graph graph) {
 		var sink = new ElementAnimationSink(Setups.invoke(setupClass, "setupApp"));		
-		addElements(graph, sink);
+		addElements(graph, sink, null);
 	}
 	
 	
@@ -112,13 +128,18 @@ public class App extends Application {
 		
 		textArea.setMouseTransparent(true);
 		
-		// The larger size that fits the screen, or a maximized window if neither fits (e.g. a laptop with display scaling).
-		// JavaFX opens the window on the primary screen, unless the window manager places it (e.g. Sway, on the focused
-		// output).
-		Vector screenSize = UtilsFX.getScreenBox().d();
-		Vector sceneSize = Stream.of(Vector.xy(2400, 1200), Vector.xy(1840, 1000)).filter(screenSize::dominates).findFirst().orElse(null);
-		Scene scene = (sceneSize == null) ? new Scene(root) : new Scene(root, sceneSize.x(), sceneSize.y());
-		primaryStage.setMaximized(sceneSize == null);
+		// A maximized window. Where the window manager does not maximize it (Sway, for a floating window), and after
+		// it is restored, the window gets the size for the screen that contains it (see fitToScreen). JavaFX opens the
+		// window on the primary screen, but the window manager can place it on another one (Sway: on the focused
+		// output), so the size for the primary screen is only the first guess.
+		Vector sceneSize = sceneSize(UtilsFX.getScreenBox());
+		Scene scene = new Scene(root, sceneSize.x(), sceneSize.y());
+		primaryStage.setMaximized(true);
+		primaryStage.maximizedProperty().addListener((_, _, maximized) -> {
+			if (!maximized) {
+				Platform.runLater(this::fitToScreen);
+			}
+		});
 		
 		
 		scene.getStylesheets().setAll(Resources.stylesheetURL);
@@ -158,6 +179,41 @@ public class App extends Application {
 			throw new RuntimeException(e);
 		}
 	}
+	
+	/** The window size for a screen: the larger of two sizes that fits it, or the whole screen if neither fits. */
+	private static Vector sceneSize(Box screenBox) {
+		Vector screenSize = screenBox.d();
+		return Stream.of(Vector.xy(2400, 1200), Vector.xy(1840, 1000)).filter(screenSize::dominates).findFirst().orElse(screenSize);
+	}
+	
+	
+	/**
+	 * Gives the window the size for the screen that contains its center, and centers it on that screen. The graph is
+	 * centered again once the window has the new size.
+	 */
+	private void fitToScreen() {
+		Stage stage = primaryStage;
+		Scene scene = stage.getScene();
+		double cx = stage.getX() + stage.getWidth() / 2, cy = stage.getY() + stage.getHeight() / 2;
+		Screen screen = Screen.getScreensForRectangle(cx, cy, 1, 1).stream().findFirst().orElse(Screen.getPrimary());
+		Box screenBox = UtilsFX.getScreenBox(screen);
+		Vector d = sceneSize(screenBox);
+		
+		if (d.x() != scene.getWidth() || d.y() != scene.getHeight()) {
+			graph.widthProperty().addListener(new ChangeListener<>() {
+				@Override
+				public void changed(ObservableValue<? extends Number> observable, Number oldValue, Number newValue) {
+					graph.widthProperty().removeListener(this);
+					Platform.runLater(graph::centerOnZero);
+				}
+			});
+			stage.setWidth (d.x() + stage.getWidth () - scene.getWidth ());    // The decorations keep their size.
+			stage.setHeight(d.y() + stage.getHeight() - scene.getHeight());
+		}
+		stage.setX(screenBox.p().x() + (screenBox.d().x() - stage.getWidth ()) / 2);
+		stage.setY(screenBox.p().y() + (screenBox.d().y() - stage.getHeight()) / 2);
+	}
+	
 	
 	private void reloadCSS() {
 		Platform.runLater(() -> {

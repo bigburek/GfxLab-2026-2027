@@ -149,8 +149,18 @@ public class UtilsFX {
 */
 	
 	/** The box of the primary screen that windows can use: without the taskbars and docks. */
+	/**
+	 * The usable area of the screen: its visual bounds, without task bars. Where the visual bounds are empty
+	 * (Xwayland under Sway, with only the laptop display), the bounds of the whole screen.
+	 */
+	public static Box getScreenBox(Screen screen) {
+		Rectangle2D visual = screen.getVisualBounds();
+		return box(visual.getWidth() > 0 && visual.getHeight() > 0 ? visual : screen.getBounds());
+	}
+	
+	/** The usable area of the primary screen, as {@link #getScreenBox(Screen)}. */
 	public static Box getScreenBox() {
-		return box(Screen.getPrimary().getVisualBounds());
+		return getScreenBox(Screen.getPrimary());
 	}
 	
 	

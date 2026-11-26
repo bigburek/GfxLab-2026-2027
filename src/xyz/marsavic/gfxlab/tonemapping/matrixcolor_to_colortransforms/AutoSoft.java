@@ -65,7 +65,7 @@ public class AutoSoft implements F1<ColorTransform, Array2<Color>> {
 				max = Math.max(max, maxY[y]);
 			}
 			
-			postFactor_ = 1 / max;
+			postFactor_ = Math.nextDown(Math.nextDown(1.0)) / max; // Due to fp errors we can get final color components greater than 1, so we play it safe by lowering this factor slightly.
 		} else {
 			postFactor_ = postFactor;
 		}

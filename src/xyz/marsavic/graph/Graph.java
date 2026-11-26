@@ -15,6 +15,7 @@ import xyz.marsavic.gfxlab.math.Vec3;
 import xyz.marsavic.javafx.UtilsFX;
 import xyz.marsavic.reactions.elements.*;
 
+import java.lang.annotation.Annotation;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -87,13 +88,40 @@ public class Graph extends Pane {
 	}
 	
 
-	public Vertex createVertex(Element e) {
+	/**
+	 * The vertex selected by the control annotation of the input the value is connected to, or null if the input has
+	 * no control annotation.
+	 */
+	private static Vertex createVertexByControl(ElementValue<?> e, Element.Input<?> input) {
+		for (Annotation annotation : input.annotations()) {
+			Class<? extends Annotation> type = annotation.annotationType();
+			Control control = type.getAnnotation(Control.class);
+			if (control != null) {
+				try {
+					return control.value().getConstructor(ElementValue.class, type).newInstance(e, annotation);
+				} catch (ReflectiveOperationException exception) {
+					throw new RuntimeException(
+							"Cannot create the vertex for " + annotation + " at the input " + input.name() + " of " + input.element().name() + ".",
+							exception
+					);
+				}
+			}
+		}
+		return null;
+	}
+	
+	
+	/** Returns the vertex of the element, creating it if needed. input is the input the element is connected to, or null. */
+	public Vertex createVertex(Element e, Element.Input<?> input) {
 		Vertex existing = map_element_vertex.get(e);
 		if (existing != null) {
 			return existing;
 		}
 		
-		Vertex vertex = createVertexByType(e);
+		Vertex vertex = e instanceof ElementValue<?> e_ && input != null ? createVertexByControl(e_, input) : null;
+		if (vertex == null) {
+			vertex = createVertexByType(e);
+		}
 		
 		elements_.add(e);
 		vertices_.add(vertex);

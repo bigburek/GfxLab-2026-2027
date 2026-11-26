@@ -5,7 +5,7 @@ import xyz.marsavic.gfxlab.Animation;
 import xyz.marsavic.gfxlab.Color;
 import xyz.marsavic.gfxlab.ColorFunction3;
 import xyz.marsavic.gfxlab.TransformationFromSize;
-import xyz.marsavic.gfxlab.aggregation.AggregatorOneAhead;
+import xyz.marsavic.gfxlab.aggregation.AggregatorFrameLast;
 import xyz.marsavic.gfxlab.aggregation.EAggregator;
 import xyz.marsavic.gfxlab.entry_points.App;
 import xyz.marsavic.gfxlab.math.Vec3;
@@ -13,6 +13,7 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Identity;
+import xyz.marsavic.graph.ControlInteger;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
 
@@ -25,7 +26,10 @@ public class Chessboard implements ColorFunction3 {
 	private final int n;
 	
 	
-	public Chessboard(int n) {
+	public Chessboard(
+			@ControlInteger(p = 1, q = 64, qIncluded = true)
+			int n
+	) {
 		this.n = n;
 	}
 	
@@ -47,7 +51,7 @@ public class Chessboard implements ColorFunction3 {
 		return
 				e(ToneMapping3.class,
 						new EAggregator(
-								e(AggregatorOneAhead::new),
+								e(AggregatorFrameLast::new),
 								e(Chessboard.class, e(8)),
 								e(TransformationFromSize.ToUnitBox_.class),
 								e(Vec3.xyz(1, 640, 640)),

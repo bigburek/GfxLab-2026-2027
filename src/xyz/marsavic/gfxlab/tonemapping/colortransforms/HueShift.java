@@ -2,13 +2,15 @@ package xyz.marsavic.gfxlab.tonemapping.colortransforms;
 
 import xyz.marsavic.gfxlab.Color;
 import xyz.marsavic.gfxlab.math.Vec3;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.Scale;
 import xyz.marsavic.reactions.elements.Immutable;
 import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 
 
 @Immutable
 public record HueShift(
-		double hueShift
+		@ControlDoubleRange(p = 0, q = 1, scale = Scale.CYCLIC) double hueShift
 ) implements ColorTransform {
 	
 	@Override

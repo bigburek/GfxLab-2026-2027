@@ -27,6 +27,8 @@ import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
 
 import java.util.stream.IntStream;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.Scale;
 
 import static xyz.marsavic.gfxlab.math.Vec3.*;
 import static xyz.marsavic.reactions.elements.Elements.*;
@@ -40,8 +42,11 @@ import static xyz.marsavic.reactions.elements.Elements.*;
  * https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/
  */
 public record EarthSeasons(
+		@ControlDoubleRange(p = 0, q = 1, scale = Scale.CYCLIC)
 		double date,
+		@ControlDoubleRange(p = 0, q = 1, scale = Scale.CYCLIC)
 		double rotationZ,
+		@ControlDoubleRange(p = -0.25, q = 0.25, qIncluded = true)
 		double rotationX
 ) implements FFSceneT {
 

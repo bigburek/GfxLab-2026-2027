@@ -3,9 +3,11 @@ package xyz.marsavic.gfxlab.graphics3d.scenes;
 import xyz.marsavic.functions.F1;
 import xyz.marsavic.geometry.Vector;
 import xyz.marsavic.gfxlab.*;
+import xyz.marsavic.gfxlab.aggregation.AggregatorFixed;
 import xyz.marsavic.gfxlab.aggregation.AggregatorFrameLast;
 import xyz.marsavic.gfxlab.aggregation.EAggregator;
 import xyz.marsavic.gfxlab.entry_points.App;
+import xyz.marsavic.gfxlab.entry_points.Benchmark;
 import xyz.marsavic.gfxlab.graphics3d.*;
 import xyz.marsavic.gfxlab.graphics3d.raytracers.RayTracerMaterial;
 import xyz.marsavic.gfxlab.graphics3d.solids.*;
@@ -15,6 +17,7 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Identity;
+import xyz.marsavic.graph.ControlInteger;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Hash;
 import xyz.marsavic.utils.Numeric;
@@ -24,7 +27,16 @@ import static xyz.marsavic.reactions.elements.Elements.*;
 
 
 /** Procedural textures: tiles on the floor, a checkerboard, and spiral stripes on the balls. */
-public record TexturesTest(int a, int b, int c, int d) implements FFSceneT {
+public record TexturesTest(
+		@ControlInteger(p = 1, q = 64, qIncluded = true)
+		int a,
+		@ControlInteger(p = 1, q = 64, qIncluded = true)
+		int b,
+		@ControlInteger(p = -16, q = 16, qIncluded = true)
+		int c,
+		@ControlInteger(p = -16, q = 16, qIncluded = true)
+		int d
+) implements FFSceneT {
 
 	@Override
 	public Solid solid() {
@@ -54,6 +66,7 @@ public record TexturesTest(int a, int b, int c, int d) implements FFSceneT {
 
 
 	static void main() { App.run(); }
+//	static void main() { Benchmark.run(); }
 
 
 	public static ElementF<Animation> setupApp() {
@@ -61,6 +74,32 @@ public record TexturesTest(int a, int b, int c, int d) implements FFSceneT {
 				e(ToneMapping3.class,
 						new EAggregator(
 								e(AggregatorFrameLast::new),
+								e(RayTracerMaterial.class,
+										e(TexturesTest.class
+												, e(16)
+												, e(4)
+												, e(5)
+												, e(3)
+										)
+								),
+								e(TransformationFromSize.ToGeometricFitT0_.class),
+								e(xyz(1, 640, 640)),
+								e(true),
+								e(false),
+								e(Hash.class, e(0x8EE6B0C4E02CA7B2L))
+						),
+						e(ToneMapping2.class,
+								e(ColorTransform::asColorTransformFromMatrixColor, e(Identity.class))
+						)
+				);
+	}
+	
+
+	public static ElementF<Animation> setupBenchmark() {
+		return
+				e(ToneMapping3.class,
+						new EAggregator(
+								e(AggregatorFixed.constructor(100)),
 								e(RayTracerMaterial.class,
 										e(TexturesTest.class
 												, e(16)

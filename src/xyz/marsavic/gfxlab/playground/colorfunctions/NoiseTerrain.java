@@ -11,6 +11,9 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping2;
 import xyz.marsavic.gfxlab.tonemapping.ToneMapping3;
 import xyz.marsavic.gfxlab.tonemapping.colortransforms.Multiply;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.Scale;
+import xyz.marsavic.graph.ControlInteger;
 import xyz.marsavic.random.fixed.continuous.PerlinNoise;
 import xyz.marsavic.reactions.elements.ElementF;
 import xyz.marsavic.utils.Generating;
@@ -72,7 +75,21 @@ public final class NoiseTerrain implements ColorFunction3 {
 		return terrain(p.x(), p.y(), p.z());
 	}
 	
-	public NoiseTerrain(int mode, double c, int crk, double z, double zoom, int nLevels, double b, Hash hash) {
+	public NoiseTerrain(
+			@ControlInteger(p = 0, q = 5)
+			int mode,
+			double c,
+			@ControlInteger(p = 0, q = 64, qIncluded = true)
+			int crk,
+			double z,
+			@ControlDoubleRange(p = 0.1, q = 100, scale = Scale.EXPONENTIAL, qIncluded = true)
+			double zoom,
+			@ControlInteger(p = 0, q = 16, qIncluded = true)
+			int nLevels,
+			@ControlDoubleRange(p = 0.1, q = 100, scale = Scale.EXPONENTIAL, qIncluded = true)
+			double b,
+			Hash hash
+	) {
 		this.mode = mode;
 		this.c = c;
 		this.crk = crk;
