@@ -16,6 +16,7 @@ public class Aggregate {
 	private final double t;
 	private final Vector size;
 	private final Hash hash;
+	private final int iFirst;
 	
 
 	private State state; // Read and replaced only while holding the monitor of this. Null after release.
@@ -53,14 +54,17 @@ public class Aggregate {
 	
 	
 
-	public Aggregate(ColorFunction3 colorFunction3, double t, Vector size, Hash hash) {
-		// TODO add a boolean parameter stating whether to immediately do the first sample.
-		//  If so, then optimize by sending the first sample straight into the sum matrix
-		//  (instead of making a zero matrix, computing the sample, and them adding them together).
+	/**
+	 * The k-th sample uses the random numbers of the iteration iFirst + k. The random numbers of an iteration depend only
+	 * on its index, so the averages of disjoint ranges of iterations, weighted by their numbers of samples, give the
+	 * average of their union. This way the iterations of one frame can be computed in separate runs.
+	 */
+	public Aggregate(ColorFunction3 colorFunction3, double t, Vector size, Hash hash, int iFirst) {
 		this.colorFunction3 = colorFunction3;
 		this.t = t;
 		this.size = size;
 		this.hash = hash.add(t);
+		this.iFirst = iFirst;
 		state = new State(0, null);
 	}
 	
@@ -101,7 +105,7 @@ public class Aggregate {
 			if (stateOld == null) {
 				return;
 			}
-			Hash hashFrame = hash.add(stateOld.count);
+			Hash hashFrame = hash.add(iFirst + stateOld.count);
 			State stateNew = new State(stateOld.count + 1, UtilsGL.matricesColor.obtain(size, true));
 			int sizeX = size.xInt();
 			stateNew.rSum.a(mSumNew -> {

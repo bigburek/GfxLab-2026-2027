@@ -109,7 +109,12 @@ public class HalfSpace implements Solid {
 		double o = n().dot(ray.d());
 		double l = n().dot(p().sub(ray.p()));
 		double t = l / o;
-		return (Double.isFinite(t) && t > afterTime) ? new HitHalfSpace(ray, t) : Hit.AtPositiveInfinity.axisAligned(ray.d(), l > 0);
+		if (Double.isFinite(t) && t > afterTime) {
+			return new HitHalfSpace(ray, t);
+		}
+		// No crossing after afterTime: the ray stays on the side it moves to (inside iff o < 0), or,
+		// if parallel to the plane, on the side of its origin.
+		return Hit.AtPositiveInfinity.axisAligned(ray.d(), o < 0 || o == 0 && l > 0);
 	}
 	
 	

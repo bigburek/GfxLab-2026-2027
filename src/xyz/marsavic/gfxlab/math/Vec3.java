@@ -69,6 +69,23 @@ public record Vec3(
 	public static Vec3 zp(double z, Vector p) {
 		return xyz(p.x(), p.y(), z);
 	}
+	
+	
+	/** The vector (r cos phi, r sin phi, z), with the angle phi in turns (cylindrical coordinates). */
+	public static Vec3 polar(double phi, double r, double z) {
+		Numeric.SinCos sc = Numeric.sinCosT(phi);
+		return xyz(r * sc.cos(), r * sc.sin(), z);
+	}
+	
+	/** The vector (r cos phi, r sin phi, 0), with the angle phi in turns. */
+	public static Vec3 polar(double phi, double r) {
+		return polar(phi, r, 0);
+	}
+	
+	/** The unit vector (cos phi, sin phi, 0), with the angle phi in turns. */
+	public static Vec3 polar_(double phi) {
+		return polar(phi, 1, 0);
+	}
 		
 	
 	/** The coordinate with the index i (0 for x, 1 for y, 2 for z). */
@@ -362,9 +379,9 @@ public record Vec3(
 	public Vec3 round(Vec3 d) {
 		return this.div(d).round().mul(d);
 	}
+
 	
-	/** Snaps each component to floor or ceil, depending on whether the corresponding component of s is not one. */
-	
+	/** Snaps each component to floor or ceil, depending on whether the corresponding component of s is not one. */	
 	public Vec3 snap(Vec3 s) {
 		return Vec3.xyz (
 				s.x() != 1 ? Math.floor(x()) : Math.ceil(x()),
@@ -372,8 +389,7 @@ public record Vec3(
 				s.z() != 1 ? Math.floor(z()) : Math.ceil(z())
 		);
 	}
-	
-	
+		
 	
 	public double product() {
 		return x() * y() * z();
@@ -482,7 +498,7 @@ public record Vec3(
 	
 	/** A vector with random coordinates in [0, 1), determined by hash. */
 	public static Vec3 random(Hash hash) {
-		return random(hash.rng());
+		return xyz(hash.getDouble(), hash.add(0).getDouble(), hash.add(1).getDouble());
 	}
 	
 	

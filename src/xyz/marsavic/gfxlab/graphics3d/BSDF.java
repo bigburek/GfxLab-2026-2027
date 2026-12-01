@@ -11,11 +11,12 @@ import xyz.marsavic.utils.Numeric;
  * A BSDF given by a sampling procedure, as used in path tracing. For the normal and the direction i towards the
  * viewer (the reversed direction of the traced ray), it randomly chooses a direction out in which the path
  * continues, and a color by which the light coming from that direction is multiplied. The expected value of the
- * product is the light scattered towards the viewer. The cosine factor is included in the color, and solid angles
- * are measured so that the hemisphere has measure 1 (there is no factor pi).
+ * product is the light scattered towards the viewer. The cosine factor is included in the color. Solid angles are
+ * measured in the units of pi steradians, so that the projected solid angle of the hemisphere (the integral of the
+ * cosine of the angle to the normal) is 1. Then there is no factor pi anywhere: the BRDF of an ideal diffuse surface
+ * equals its albedo.
  */
 public interface BSDF {
-	// TODO: Hemisphere or Sphere? Since it is BSDF not BRDF
 	
 	/** The sampled direction in which the path continues, and the color by which the light from it is multiplied. */
 	record Result(
@@ -133,7 +134,7 @@ public interface BSDF {
 	
 	
 	static BSDF diffuse(Color c) {
-		return (n_, i, hash) -> new Result(Sampling.directionCosineDistributedN(n_, hash), c);
+		return (n_, i, hash) -> new Result(Sampling.hemisphereCosineN(n_, hash), c);
 		
 /*
 //		Alternative, using uniform sampling
@@ -168,11 +169,13 @@ public interface BSDF {
 	 */
 	static BSDF specular(Color c, double shininess) {
 		return (n_, i, hash) -> {
+			double u0 = hash.getDouble();
+			double u1 = hash.add(1).getDouble();
+
 			Vec3 r_ = GeometryUtils.reflectedN(n_, i).normalized_();
-			double cosA = Math.pow(hash.getDouble(), 1 / (shininess + 1));
+			double cosA = Math.pow(u0, 1 / (shininess + 1));
 			double sinA = Math.sqrt(1 - cosA * cosA);
-			double phi = hash.add(1).getDouble();
-			Vec3 out = GeometryUtils.orthonormalBasis_(r_).at(sinA * Numeric.cosT(phi), sinA * Numeric.sinT(phi), cosA);
+			Vec3 out = GeometryUtils.orthonormalBasis_(r_).at(Vec3.polar(u1, sinA, cosA));
 			double cosN = out.dot(n_);
 			return cosN > 0 ?
 					new Result(out, c.mul((shininess + 2) / (shininess + 1) * cosN)) :
@@ -189,7 +192,7 @@ public interface BSDF {
 	static BSDF glossy(Color c, double s) {
 		return (n_, i, hash) -> {
 			Vec3 r = GeometryUtils.reflected(n_, i);
-			Vec3 d = Sampling.directionCosineDistributedN(n_, hash);
+			Vec3 d = Sampling.hemisphereCosineN(n_, hash);
 			// TODO d is not normalized!
 			
 			Vec3 b = r.div(r.dot(n_)).sub(n_);
@@ -243,7 +246,7 @@ public interface BSDF {
 	static BSDF glossyRefractive(Color c, double refractiveIndex, double s) {
 		return (n_, i, hash) -> {
 			Vec3 r = GeometryUtils.refractedNN(n_, i.normalized_(), refractiveIndex); // TODO Maybe use GeometryUtils.refractedN, without normalizing, to avoid one sqrt.
-			Vec3 d = Sampling.directionCosineDistributedN(n_, hash).mul(Numeric.sign(n_.dot(r)));
+			Vec3 d = Sampling.hemisphereCosineN(n_, hash).mul(Numeric.sign(n_.dot(r)));
 			// TODO d is not normalized!
 			
 			Vec3 b = r.div(r.dot(n_)).sub(n_);

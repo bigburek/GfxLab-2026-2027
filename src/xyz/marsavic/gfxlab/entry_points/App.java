@@ -140,6 +140,8 @@ public class App extends Application {
 				Platform.runLater(this::fitToScreen);
 			}
 		});
+
+//		Scene scene = new Scene(root, 1920, 1080);
 		
 		
 		scene.getStylesheets().setAll(Resources.stylesheetURL);

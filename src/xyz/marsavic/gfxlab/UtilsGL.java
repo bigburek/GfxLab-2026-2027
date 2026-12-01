@@ -62,9 +62,9 @@ final public class UtilsGL {
 	public static final int parallelism;	
 	
 	static {
-		int p = Runtime.getRuntime().availableProcessors();
+		// -Dparallelism=... sets it (e.g. all the processors on a server); by default 3/4 of the processors.
+		int p = Integer.getInteger("parallelism", Runtime.getRuntime().availableProcessors() * 3 / 4);
 //		int p = ForkJoinPool.getCommonPoolParallelism() + 1;
-		p = p * 3 / 4;
 //		p = 1;
 /*
 		try {
