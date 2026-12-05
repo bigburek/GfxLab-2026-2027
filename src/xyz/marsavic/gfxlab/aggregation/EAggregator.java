@@ -70,19 +70,28 @@ public class EAggregator extends ElementSingleOutput<Frames<Color>> {
 					aggregator.release();
 				}
 				
-				Vec3 size = inSize.get();
-				TransformedColorFunction3 tcf3 =
-						new TransformedColorFunction3(
-								inColorFunction.get(),
-								inTransformationFromSize.get().at(size)
-						);
-				aggregator = inFAggregator.get().at(tcf3, size, inRepeats.get(), inMotionBlur.get(), inHash.get());
+				aggregator = aggregator(inFAggregator.get());
 				aggregator.onInvalidated().add(onSampleAdded);
 			}
 			
 			return aggregator;
 		}
 	} 
+	
+	
+	/**
+	 * A new aggregator of the current inputs, made by the given factory instead of the input one, e.g. for rendering
+	 * a range of iterations (AggregatorFixed.constructor(iFirst, nIterations)). The caller releases it.
+	 */
+	public Aggregator aggregator(Aggregator.F_Aggregator fAggregator) {
+		Vec3 size = inSize.get();
+		TransformedColorFunction3 tcf3 =
+				new TransformedColorFunction3(
+						inColorFunction.get(),
+						inTransformationFromSize.get().at(size)
+				);
+		return fAggregator.at(tcf3, size, inRepeats.get(), inMotionBlur.get(), inHash.get());
+	}
 
 	
 	// Delegates to the current aggregator, which getAggregator replaces when an input changes.

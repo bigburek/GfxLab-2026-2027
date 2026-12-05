@@ -34,7 +34,9 @@ public class Group implements Solid {
 		for (Solid s : solids) {
 			Hit hit = s.firstHit(ray, afterTime);
 			double t = hit.t();
-			if (t < minT) {
+			// <= : of simultaneous hits, the last one is taken. A ray that misses all the solids
+			// thus sees the sky (Sky), if it is the last solid of the group.
+			if (t <= minT) {
 				minT = t;
 				minHit = hit;
 			}

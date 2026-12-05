@@ -37,10 +37,10 @@ public final class Phong implements BSDF {
 		// sampled directly, and with no nonzero terms the BSDF is absorptive.
 		bsdf = BSDF.importanceSum(
 				new BSDF[] {
-						BSDF.diffuse   (diffuse),
-						BSDF.specular  (specular, shininess),
-						BSDF.reflective(reflective),
-						BSDF.refractive(refractive, refractiveIndex),
+						BSDF.diffuse          (diffuse),
+						BSDF.specular         (specular, shininess),
+						BSDF.reflective       (reflective),
+						BSDF.refractiveFresnel(refractive, refractiveIndex),
 				},
 				new double[] {
 						diffuse   .luminance(),

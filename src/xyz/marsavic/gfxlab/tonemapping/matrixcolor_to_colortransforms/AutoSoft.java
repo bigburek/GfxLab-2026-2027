@@ -6,6 +6,8 @@ import xyz.marsavic.gfxlab.arrays.Array2;
 import xyz.marsavic.gfxlab.Color;
 import xyz.marsavic.gfxlab.UtilsGL;
 import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
+import xyz.marsavic.graph.ControlDoubleRange;
+import xyz.marsavic.graph.ControlDoubleRange.*;
 
 
 /**
@@ -14,17 +16,27 @@ import xyz.marsavic.gfxlab.tonemapping.ColorTransform;
  * then scaled so that the largest component in the image is 1.
  */
 // TODO
-public class AutoSoft implements F1<ColorTransform, Array2<Color>> {
+public record AutoSoft(
+	@ControlDoubleRange(p = 1e-4, q = 1e4, scale = Scale.EXPONENTIAL)
+	double preFactor,
+
+	@ControlDoubleRange(p = 1e-4, q = 1e4, scale = Scale.EXPONENTIAL)
+	double power,
+
+	boolean autoPostFactor,
+
+	@ControlDoubleRange(p = 1e-4, q = 1e4, scale = Scale.EXPONENTIAL)
+	double postFactor		
+) implements F1<ColorTransform, Array2<Color>> {
 	
-	public double preFactor = 0x1p-4;
-	public double power = 1.0;
-	public double postFactor = 1.0;
-	public boolean autoPostFactor = true;
-	
-	
-	public AutoSoft(double preFactor, double power) {
-		this.preFactor = preFactor;
-		this.power = power;
+	public AutoSoft(
+			@ControlDoubleRange(p = 1e-4, q = 1e4, scale = Scale.EXPONENTIAL)
+			double preFactor,
+			
+			@ControlDoubleRange(p = 1e-4, q = 1e4, scale = Scale.EXPONENTIAL)
+			double power
+	) {
+		this(preFactor, power, true, 1);
 	}
 	
 	
@@ -40,36 +52,41 @@ public class AutoSoft implements F1<ColorTransform, Array2<Color>> {
 	}
 	
 	
-	@Override
-	public ColorTransform at(Array2<Color> colorArray2) {
-		Vector size = colorArray2.size();
-		
-		double postFactor_;
-		
-		if (autoPostFactor) {
-			double[] maxY = new double[size.yInt()];
-			
-			UtilsGL.parallel.parallelY(size, y -> {
-				maxY[y] = Double.NEGATIVE_INFINITY;
-				for (int x = 0; x < size.xInt(); x++) {
-					Color c = colorArray2.at(x, y);
-					Color result = c.mul(lFactor(c.luminance()));
-					maxY[y] = Math.max(maxY[y], result.max());
-				}
-			});
-			
-			// TODO Replace with fork-join task.
-			
-			double max = Double.NEGATIVE_INFINITY;
-			for (int y = 0; y < size.yInt(); y++) {
-				max = Math.max(max, maxY[y]);
-			}
-			
-			postFactor_ = Math.nextDown(Math.nextDown(1.0)) / max; // Due to fp errors we can get final color components greater than 1, so we play it safe by lowering this factor slightly.
-		} else {
-			postFactor_ = postFactor;
+	/**
+	 * The factor by which the colors are finally multiplied: postFactor, or, with autoPostFactor, the factor that makes
+	 * the largest component in the image 1.
+	 */
+	public double postFactorFor(Array2<Color> colorArray2) {
+		if (!autoPostFactor) {
+			return postFactor;
 		}
 		
+		Vector size = colorArray2.size();
+		double[] maxY = new double[size.yInt()];
+		
+		UtilsGL.parallel.parallelY(size, y -> {
+			maxY[y] = Double.NEGATIVE_INFINITY;
+			for (int x = 0; x < size.xInt(); x++) {
+				Color c = colorArray2.at(x, y);
+				Color result = c.mul(lFactor(c.luminance()));
+				maxY[y] = Math.max(maxY[y], result.max());
+			}
+		});
+		
+		// TODO Replace with fork-join task.
+		
+		double max = Double.NEGATIVE_INFINITY;
+		for (int y = 0; y < size.yInt(); y++) {
+			max = Math.max(max, maxY[y]);
+		}
+		
+		return Math.nextDown(Math.nextDown(1.0)) / max; // Due to fp errors we can get final color components greater than 1, so we play it safe by lowering this factor slightly.
+	}
+	
+	
+	@Override
+	public ColorTransform at(Array2<Color> colorArray2) {
+		double postFactor_ = postFactorFor(colorArray2);
 		return color -> color.mul(lFactor(color.luminance()) * postFactor_);
 	}
 	

@@ -66,6 +66,12 @@ public abstract class Aggregator extends Invalidatable.Base implements Frames<Co
 
 
 	protected Aggregate createAggregate(int iFrame) {
+		return createAggregate(iFrame, 0);
+	}
+	
+	
+	/** The aggregate of the frame, starting with the iteration iFirst (see Aggregate). */
+	protected Aggregate createAggregate(int iFrame, int iFirst) {
 		ColorFunction3 cf3 = motionBlur ?
 				colorFunction3 :
 				colorFunction3.sliceAt(iFrame).asColorFunction3();
@@ -74,7 +80,8 @@ public abstract class Aggregator extends Invalidatable.Base implements Frames<Co
 				cf3,
 				iFrame,
 				size.p12(),
-				hash.add(iFrame)
+				hash.add(iFrame),
+				iFirst
 		);
 	}
 	

@@ -13,16 +13,26 @@ public class AggregatorFixed extends Aggregator {
 	
 	/** The factory of aggregators with nIterations iterations per frame. */
 	public static F_Aggregator constructor(int nIterations) {
-		return (colorFunction3, size, repeats, motionBlur, hash) -> new AggregatorFixed(colorFunction3, size, repeats, motionBlur, hash, nIterations);
+		return constructor(0, nIterations);
+	}
+	
+	/**
+	 * The factory of aggregators with the iterations iFirst, ..., iFirst + nIterations - 1 of each frame, so that the
+	 * iterations of a frame can be computed in separate runs (see Aggregate).
+	 */
+	public static F_Aggregator constructor(int iFirst, int nIterations) {
+		return (colorFunction3, size, repeats, motionBlur, hash) -> new AggregatorFixed(colorFunction3, size, repeats, motionBlur, hash, iFirst, nIterations);
 	}
 	
 	
+	private final int iFirst;
 	private final int nIterations;
 	
 	
 
-	public AggregatorFixed(ColorFunction3 colorFunction3, Vec3 size, boolean repeats, boolean motionBlur, Hash hash, int nIterations) {
+	public AggregatorFixed(ColorFunction3 colorFunction3, Vec3 size, boolean repeats, boolean motionBlur, Hash hash, int iFirst, int nIterations) {
 		super(colorFunction3, size, repeats, motionBlur, hash);
+		this.iFirst = iFirst;
 		this.nIterations = nIterations;
 	}
 	
@@ -31,7 +41,7 @@ public class AggregatorFixed extends Aggregator {
 	public Rr<Matrix<Color>> rFrame(int iFrame) {
 		Aggregate aggregate;
 		
-		aggregate = createAggregate(iFrame);
+		aggregate = createAggregate(iFrame, iFirst);
 		for (int i = 0; i < nIterations; i++) {
 			aggregate.addSample();
 		}

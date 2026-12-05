@@ -181,18 +181,20 @@ public class Box implements Solid, Iterable<Vec3> {
 		}
 		
 		/**
-		 * Each face gets its own coordinate system [0, 1]^2 (relative positions along two axes). On the side faces v goes
-		 * along z (up), on the top and bottom faces along y. The direction of u is chosen so that (u, v, n) is a positive basis.
+		 * Each face gets its own coordinate system [0, 1]^2 (relative positions along the two other axes), with (u, v, n)
+		 * a positive basis. On a cube with the same texture on all the faces, any face can be brought to the front by a
+		 * rotation that keeps the look of the whole cube: by 120° about the diagonal from p to q, or by 180° about an axis
+		 * through the midpoints of two opposite edges, normal to that diagonal. On the face -y, which faces the default
+		 * camera, u goes along x and v along z.
 		 */
 		@Override
 		public Vector uv() {
 			Vec3 c = ray().at(t()).sub(p()).div(d());       // Relative position inside the box, in [0, 1]^3
 			int i = n_.abs().maxIndex();                     // The axis normal to the face
-			int iV = (i == 2) ? 1 : 2;
-			int iU = 3 - i - iV;
-			double u = c.get(iU);
-			boolean positive = Vec3.E[iU].cross(Vec3.E[iV]).dot(n_) > 0;
-			return Vector.xy(positive ? u : 1 - u, c.get(iV));
+			int j = (i + 1) % 3, k = (i + 2) % 3;            // The other two axes, in cyclic order
+			return n_.get(i) > 0 ?
+					Vector.xy(1 - c.get(j), 1 - c.get(k)) :
+					Vector.xy(c.get(k), c.get(j));
 		}
 		
 		@Override
