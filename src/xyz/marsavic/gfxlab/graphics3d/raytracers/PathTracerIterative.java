@@ -22,6 +22,11 @@ public class PathTracerIterative extends RayTracer {
 	}
 	
 	
+	public PathTracerIterative(F0<F1<Scene, Double>> ffScene) {
+		this(ffScene, 16);
+	}
+	
+	
 	@Override
 	protected Color sample(Scene scene, Ray ray) {
 		return radiance(scene.solid(), ray);

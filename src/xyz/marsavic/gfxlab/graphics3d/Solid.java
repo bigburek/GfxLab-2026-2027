@@ -3,6 +3,7 @@ package xyz.marsavic.gfxlab.graphics3d;
 
 import xyz.marsavic.gfxlab.math.Affine3;
 import xyz.marsavic.gfxlab.math.Vec3;
+import xyz.marsavic.gfxlab.graphics3d.solids.Transformed;
 
 /** A solid: a part of the space, bounded by a surface. For each point it is determined whether it is inside the solid. */
 public interface Solid {
@@ -37,6 +38,11 @@ public interface Solid {
 		return firstHit(Ray.pd(x, Vec3.EX)).n().x() > 0;
 	}
 	
+	
+	/** The solid transformed by the affine transformation t. */
+	default Solid transformed(Affine3 t) {
+		return new Transformed(this, t);
+	}
 	
 	
 }

@@ -25,6 +25,11 @@ public class PathTracer extends RayTracer {
 		super(ffSceneT);
 		this.maxDepth = maxDepth;
 	}
+
+	
+	public PathTracer(F0<F1<Scene, Double>> ffSceneT) {
+		this(ffSceneT, 16);
+	}
 	
 
 	@Override
